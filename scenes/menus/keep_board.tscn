@@ -1,64 +1,103 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/keep_board.gd" id="1"]
+[ext_resource type="Environment" path="res://scenes/menus/room_sky.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/menus/diorama.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/board_stage.gd" id="4"]
+[ext_resource type="FontFile" path="res://assets/font_monogram/monogram.ttf" id="5"]
 
-[sub_resource type="Environment" id="Env"]
-background_mode = 1
-ambient_light_source = 2
-ambient_light_energy = 0.6
-ambient_light_color = Color(0.62, 0.66, 0.72, 1)
 [sub_resource type="BoxMesh" id="PanelMesh"]
-size = Vector3(2.6, 0.34, 0.08)
+size = Vector3(2.6, 0.36, 0.14)
 
 [node name="KeepBoard" type="Node3D"]
 process_mode = 3
 script = ExtResource("1")
+
 [node name="SunLamp" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-48, 32, 0)
+transform = Transform3D(-0.9854, -0.0775, 0.1515, 0, 0.8902, 0.4556, -0.1701, 0.4489, -0.8772, 0, 0, 0)
+light_color = Color(1, 0.86, 0.7, 1)
+light_energy = 2.2
+light_volumetric_fog_energy = 2.5
+shadow_enabled = true
+directional_shadow_max_distance = 30.0
+
 [node name="SkyFill" type="WorldEnvironment" parent="."]
-environment = SubResource("Env")
+environment = ExtResource("2")
+
 [node name="RigEye" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 4.6)
+transform = Transform3D(0.993, -0.0084, 0.1179, 0, 0.9975, 0.0707, -0.1182, -0.0703, 0.9905, 0.5, 0.4, 4.2)
 current = true
+fov = 52.0
+
 [node name="Slot1" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.69, 0)
 mesh = SubResource("PanelMesh")
+
 [node name="Caption" type="Label3D" parent="Slot1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.08)
 text = "Slot1"
-font_size = 42
-pixel_size = 0.004
-billboard = 1
+font = ExtResource("5")
+font_size = 76
+outline_size = 10
+outline_modulate = Color(0.102, 0.0784, 0.1608, 1)
+pixel_size = 0.0028
+
 [node name="Slot2" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)
 mesh = SubResource("PanelMesh")
+
 [node name="Caption" type="Label3D" parent="Slot2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.08)
 text = "Slot2"
-font_size = 42
-pixel_size = 0.004
-billboard = 1
+font = ExtResource("5")
+font_size = 76
+outline_size = 10
+outline_modulate = Color(0.102, 0.0784, 0.1608, 1)
+pixel_size = 0.0028
+
 [node name="Slot3" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.23, 0)
 mesh = SubResource("PanelMesh")
+
 [node name="Caption" type="Label3D" parent="Slot3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.08)
 text = "Slot3"
-font_size = 42
-pixel_size = 0.004
-billboard = 1
+font = ExtResource("5")
+font_size = 76
+outline_size = 10
+outline_modulate = Color(0.102, 0.0784, 0.1608, 1)
+pixel_size = 0.0028
+
 [node name="Back" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.69, 0)
 mesh = SubResource("PanelMesh")
+
 [node name="Caption" type="Label3D" parent="Back"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.08)
 text = "Back"
-font_size = 42
-pixel_size = 0.004
-billboard = 1
+font = ExtResource("5")
+font_size = 76
+outline_size = 10
+outline_modulate = Color(0.102, 0.0784, 0.1608, 1)
+pixel_size = 0.0028
+
 [node name="Notice" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.72, 0.05)
 text = ""
-font_size = 36
-pixel_size = 0.004
-billboard = 1
+font = ExtResource("5")
+font_size = 72
+outline_size = 10
+outline_modulate = Color(0.102, 0.0784, 0.1608, 1)
+pixel_size = 0.0028
+
+[node name="Diorama" parent="." instance=ExtResource("3")]
+transform = Transform3D(0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, 0.9397, 1.8448, -1.95, 1.9485)
+
+[node name="PanelFill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 2.2)
+light_color = Color(0.9, 0.85, 1, 1)
+light_energy = 0.7
+omni_range = 4.5
+
+[node name="Stage" type="Node3D" parent="."]
+script = ExtResource("4")

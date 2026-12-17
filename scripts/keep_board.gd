@@ -36,22 +36,26 @@ func _ready() -> void:
 		_refresh()
 
 func _input(event: InputEvent) -> void:
+	# Mark the input handled first. A choice can change the scene, and then
+	# this board has no viewport left.
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_mouse_pick(event.position)
 		get_viewport().set_input_as_handled()
+		_mouse_pick(event.position)
 		return
 	if event.is_action_pressed("stride_north"):
+		get_viewport().set_input_as_handled()
 		_step(-1)
-		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("stride_south"):
+		get_viewport().set_input_as_handled()
 		_step(1)
-		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("primary"):
+		get_viewport().set_input_as_handled()
+		_cue("press")
 		_activate(CHOICES[index])
-		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("halt"):
-		_halt_choice()
 		get_viewport().set_input_as_handled()
+		_cue("back")
+		_halt_choice()
 
 func _refresh() -> void:
 	for i in CHOICES.size():
@@ -61,10 +65,22 @@ func _refresh() -> void:
 	var note : Node = get_node_or_null("Notice")
 	if note is Label3D:
 		note.text = notice
+	_cue("note")
+
+# The Stage child adds the camera glide, panel lift and glow, and sounds.
+# A board still works if you delete it.
+func _cue(kind: String) -> void:
+	var stage : Node = get_node_or_null("Stage")
+	if stage != null and stage.has_method("cue"):
+		stage.cue(kind)
 
 func _paint(panel_name: String, active: bool, blocked: bool) -> void:
 	var panel : Node = get_node_or_null(panel_name)
 	if not (panel is MeshInstance3D):
+		return
+	var stage : Node = get_node_or_null("Stage")
+	if stage != null and stage.has_method("paint"):
+		stage.paint(panel, active, blocked)
 		return
 	var mat := StandardMaterial3D.new()
 	if blocked:
@@ -87,9 +103,16 @@ func _mouse_pick(point: Vector2) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
+	# The stage knows each panel's outline on screen. Without it, the nearest
+	# panel middle within 90 pixels wins.
 	var best := -1
+	var stage : Node = get_node_or_null("Stage")
+	if stage != null and stage.has_method("pick"):
+		best = stage.pick(point)
 	var best_dist := 90.0
 	for i in CHOICES.size():
+		if best >= 0:
+			break
 		if _row_disabled(CHOICES[i]):
 			continue
 		var panel : Node = get_node_or_null(CHOICES[i])
@@ -105,6 +128,7 @@ func _mouse_pick(point: Vector2) -> void:
 	if best < 0:
 		return
 	index = best
+	_cue("press")
 	_activate(CHOICES[best])
 func _boot_prefs() -> void:
 	prefs.recall_prefs()
@@ -134,6 +158,7 @@ func _step(delta: int) -> void:
 			break
 		guard += 1
 	_refresh()
+	_cue("move")
 
 func _wrap(value: int, size: int) -> int:
 	var mod := value % size
@@ -176,7 +201,9 @@ func _after_confirm() -> void:
 			back = HALT
 		host.open_overlay(back)
 		return
-	var back_path := SlotRules.back_scene
+	var back_path := SlotRules.confirm_return
+	if back_path == "":
+		back_path = SlotRules.back_scene
 	if back_path == "":
 		back_path = FRONT
 	_go(back_path)
@@ -222,7 +249,6 @@ func _activate(choice: String) -> void:
 		SlotRules.confirm_loudness = _loudness()
 		SlotRules.confirm_seconds = _seconds()
 		SlotRules.confirm_return = KEEP
-		SlotRules.back_scene = KEEP
 		_handoff(CONFIRM)
 		return
 	var result: String = slots.write_slot(slot, _loudness(), _seconds(), false, false)

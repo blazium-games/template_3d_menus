@@ -1,0 +1,33 @@
+[gd_resource type="Environment" load_steps=3 format=3]
+
+[sub_resource type="ProceduralSkyMaterial" id="Dusk"]
+sky_top_color = Color(0.16, 0.13, 0.32, 1)
+sky_horizon_color = Color(0.86, 0.56, 0.52, 1)
+ground_horizon_color = Color(0.5, 0.36, 0.42, 1)
+ground_bottom_color = Color(0.14, 0.11, 0.2, 1)
+sun_angle_max = 20.0
+
+[sub_resource type="Sky" id="DuskSky"]
+sky_material = SubResource("Dusk")
+
+[resource]
+background_mode = 2
+sky = SubResource("DuskSky")
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.47, 0.62, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+tonemap_exposure = 1.05
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.06
+glow_hdr_threshold = 1.1
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.018
+volumetric_fog_albedo = Color(1, 0.9, 0.8, 1)
+volumetric_fog_length = 24.0
+adjustment_enabled = true
+adjustment_saturation = 1.1
